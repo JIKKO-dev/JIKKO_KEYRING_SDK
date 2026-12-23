@@ -8,8 +8,10 @@
 
 ## 불러오기
 
+피코클래스 등 AI 코딩 도구는 jsDelivr · unpkg · cdnjs 주소만 쓰는 경우가 많아 jsDelivr 주소를 씁니다.
+
 ```html
-<script src="https://jikko-dev.github.io/JIKKO_KEYRING_SDK/v0.1/jikko-keyring.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/JIKKO-dev/JIKKO_KEYRING_SDK@v0.1/v0.1/jikko-keyring.js"></script>
 ```
 
 ## 예시
@@ -38,7 +40,7 @@
 
 ```
 [직코 키링 SDK] 이 웹페이지는 직코 AI 키링을 써. 아래 규칙을 꼭 지켜 줘.
-- <head>에 <script src="https://jikko-dev.github.io/JIKKO_KEYRING_SDK/v0.1/jikko-keyring.js"></script>를 넣어. 키링과의 통신은 이 SDK의 keyring 함수로만 하고, Web Serial 코드를 직접 쓰지 마.
+- <head>에 <script src="https://cdn.jsdelivr.net/gh/JIKKO-dev/JIKKO_KEYRING_SDK@v0.1/v0.1/jikko-keyring.js"></script>를 넣어. 키링과의 통신은 이 SDK의 keyring 함수로만 하고, Web Serial 코드를 직접 쓰지 마.
 - 연결: '키링 연결' 버튼을 누르면 keyring.connect(), '키링 없이 시험' 버튼을 누르면 keyring.connect({demo:true}). 연결 상태는 keyring.onConnect(fn), keyring.onDisconnect(fn)으로 보여 줘.
 - 버튼·터치: keyring.onPress(이름, fn), keyring.onRelease(이름, fn(누른ms)), keyring.onHold(이름, ms, fn). 이름은 'left', 'right', 'touch'.
 - 센서: keyring.onSound(fn(db)) 소리 크기, keyring.onLight(fn(lux)) 밝기, keyring.onTilt(fn(t)) 기울기(t.x는 왼쪽이 −, 오른쪽이 +), keyring.onShake(fn) 세게 흔들면. 지금 값은 keyring.db, keyring.lux, keyring.tilt.x
