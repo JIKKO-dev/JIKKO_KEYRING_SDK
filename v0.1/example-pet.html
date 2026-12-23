@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>키링 펫 돌보기 — 직코 키링 SDK 예시</title>
+<script src="jikko-keyring.js"></script>
+<style>
+body{margin:0;font-family:"Apple SD Gothic Neo","Malgun Gothic",sans-serif;background:#F5F4F8;color:#1C1A24}
+header{display:flex;gap:10px;align-items:center;padding:14px 20px;background:#fff}
+button{font:inherit;padding:10px 16px;border:0;border-radius:8px;background:#7165AB;color:#fff;cursor:pointer}
+#st{margin-left:8px;color:#8A8795}
+#scene{position:relative;height:360px;margin:16px 20px;border-radius:14px;overflow:hidden;background:linear-gradient(#DDF1FF,#FFF7E3);transition:background .6s}
+#scene.night{background:linear-gradient(#1B1F4A,#3A3170)}
+#pet{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);font-size:120px;transition:transform .3s}
+#heart{position:absolute;left:50%;bottom:180px;font-size:60px;opacity:0;transition:opacity .3s,transform .8s}
+#heart.on{opacity:1;transform:translateY(-60px)}
+.row{display:flex;gap:16px;align-items:center;margin:0 20px}
+#bar{flex:1;height:18px;background:#E5E3EC;border-radius:9px;overflow:hidden}#bar i{display:block;height:100%;background:#FF4D7A;width:50%;transition:width .4s}
+#log{margin:12px 20px;height:110px;overflow:hidden;background:#fff;border-radius:8px;padding:8px 12px;font-size:12px}
+</style></head><body>
+<header><b>키링 펫 돌보기</b><button id="con">키링 연결</button><button id="demo">키링 없이 시험</button><span id="st">연결 안 됨</span></header>
+<div id="scene"><div id="pet">🐻</div><div id="heart">💗</div></div>
+<div class="row">기분 <div id="bar"><i></i></div><b id="mood">50</b> · 소리 <span id="db">-</span>dB · 밝기 <span id="lux">-</span>lux
+ · 기준 소리 <input id="th" type="number" value="80" style="width:60px"> 밝기 <input id="lt" type="number" value="200" style="width:60px"></div>
+<div id="log"></div>
+<script>
+let mood = 50, sleepy = false, night = false;
+const $ = id => document.getElementById(id);
+function show() {
+  $('mood').textContent = mood; $('bar').firstElementChild.style.width = mood + '%';
+  $('pet').textContent = night ? '😴' : sleepy ? '🥱' : '🐻';
+  $('scene').classList.toggle('night', night);
+}
+$('con').onclick = () => keyring.connect();
+$('demo').onclick = () => keyring.connect({ demo: true });
+keyring.onConnect(() => { $('st').textContent = '연결됨'; keyring.face('happy'); });
+keyring.onDisconnect(() => $('st').textContent = '연결 안 됨');
+keyring.showLog('log', 5);
+
+// ①-1 쓰다듬기: 터치를 0.6초 누르고 있으면
+keyring.onHold('touch', 600, () => {
+  mood = Math.min(100, mood + 10); sleepy = false;
+  keyring.face('love'); keyring.led('#FF66AA', 30);
+  $('heart').classList.add('on'); setTimeout(() => $('heart').classList.remove('on'), 900); show();
+});
+keyring.onRelease('touch', () => { if (!night) { keyring.face('happy'); keyring.ledOff(); } });
+
+// ①-2 박수로 깨우기
+keyring.onSound(db => {
+  $('db').textContent = db;
+  if (sleepy && !night && db > +$('th').value) {
+    sleepy = false; mood = Math.min(100, mood + 20);
+    keyring.face('realized'); keyring.play('magic'); show();
+  }
+});
+
+// ①-3 밤이 되면 자기
+keyring.onLight(lux => {
+  $('lux').textContent = lux;
+  const nowNight = lux < +$('lt').value;
+  if (nowNight !== night) {
+    night = nowNight;
+    if (night) { keyring.face('sleep'); keyring.led('#FFC800', 10); }
+    else { keyring.face('happy'); keyring.ledOff(); }
+    show();
+  }
+});
+
+// 10초마다 기분이 5씩 줄고, 30보다 낮으면 졸아요 (밤에는 안 줄어요)
+setInterval(() => {
+  if (!keyring.connected || night) return;
+  mood = Math.max(0, mood - 5);
+  if (mood < 30 && !sleepy) { sleepy = true; keyring.face('tired'); }
+  show();
+}, 10000);
+show();
+</script>
+</body></html>
